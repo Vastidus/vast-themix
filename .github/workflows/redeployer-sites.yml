@@ -1,0 +1,36 @@
+# Redéploie Famidex et Defidex quand la charte change, pour qu'ils récupèrent la dernière version.
+# Chaque site a un « Deploy Hook » Vercel (Settings → Git → Deploy Hooks) : son adresse secrète
+# est rangée dans les secrets du dépôt (Settings → Secrets and variables → Actions) :
+#   VERCEL_HOOK_FAMIDEX, VERCEL_HOOK_DEFIDEX
+# Un secret absent est signalé et ignoré. Lancement à la main possible (onglet Actions → Run workflow).
+name: Redéployer les sites
+
+on:
+  push:
+    branches: [main]
+    paths: ["dist/**", "package.json"]
+  workflow_dispatch:
+
+jobs:
+  redeployer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Garde-fou : on ne propage pas une charte dont dist/ ne correspond pas à src/
+      - name: Vérifier que dist/ est à jour
+        run: npm run verifier
+      - name: Appeler les Deploy Hooks
+        env:
+          FAMIDEX: ${{ secrets.VERCEL_HOOK_FAMIDEX }}
+          DEFIDEX: ${{ secrets.VERCEL_HOOK_DEFIDEX }}
+        run: |
+          echec=0
+          for site in FAMIDEX DEFIDEX; do
+            url="${!site}"
+            if [ -z "$url" ]; then echo "::warning::Secret VERCEL_HOOK_$site absent : $site non redéployé"; continue; fi
+            if curl -fsS -X POST "$url" > /dev/null; then echo "$site : redéploiement demandé"; else echo "::error::$site : échec de l'appel du Deploy Hook"; echec=1; fi
+          done
+          exit $echec

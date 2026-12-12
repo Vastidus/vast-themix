@@ -99,3 +99,10 @@ Méthodes : `ouvrir()`, `fermer()`. Propriété `themes` : liste affichée (déf
 
 Le dépôt est public. Les sites suivent toujours la dernière version de la branche `main` ;
 un push ici relance leur déploiement (Deploy Hooks Vercel).
+
+## Redéploiement automatique des sites
+
+À chaque push sur `main` qui touche `dist/` (ou `package.json`), le workflow
+`.github/workflows/redeployer-sites.yml` vérifie `dist/` puis appelle les Deploy Hooks Vercel de Famidex et de
+Defidex : chaque site se reconstruit avec la dernière charte. Les adresses des hooks sont dans les secrets du dépôt
+`VERCEL_HOOK_FAMIDEX` et `VERCEL_HOOK_DEFIDEX`. On peut aussi le lancer à la main (onglet Actions → Run workflow).
