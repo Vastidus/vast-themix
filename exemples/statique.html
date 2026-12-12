@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vast-themix — exemple de site statique</title>
+<!-- 1. Avant tout rendu : réappliquer le thème mémorisé (évite un flash). -->
+<script>try{var t=localStorage.getItem("exemple:theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- 2. La charte : polices, thèmes, socle. -->
+<link rel="stylesheet" href="../dist/polices.css">
+<link rel="stylesheet" href="../dist/themes.css">
+<link rel="stylesheet" href="../dist/base.css">
+<style>
+  header { display: flex; align-items: center; gap: 12px; padding: 18px 24px; }
+  header h1 { flex: 1; margin: 0; font-family: var(--vx-font-titre); color: var(--vx-touche); }
+  main { padding: 0 24px 24px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .carte { padding: 14px; border: 1px solid var(--vx-line); border-radius: var(--vx-r-lg); background: var(--vx-panel); box-shadow: var(--vx-shadow); }
+  .carte b { color: var(--vx-accent); }
+  .ok { color: var(--vx-ok); } .danger { color: var(--vx-danger); }
+</style>
+</head>
+<body>
+  <header>
+    <span class="vx-castor"></span>
+    <h1>Exemple</h1>
+    <!-- 3. Le sélecteur partagé : il applique le thème à la page et le mémorise. -->
+    <vx-theme-picker storage-key="exemple:theme"></vx-theme-picker>
+  </header>
+  <main>
+    <div class="carte"><b>Accent</b> sur un panneau.</div>
+    <div class="carte"><span class="ok">Validé</span> · <span class="danger">Danger</span></div>
+    <div class="carte" style="background:var(--vx-panel-2)">Panneau secondaire, texte <span style="color:var(--vx-muted)">atténué</span>.</div>
+  </main>
+  <!-- 4. L'API et le sélecteur (thèmes intégrés). -->
+  <script src="../dist/themix.js"></script>
+</body>
+</html>

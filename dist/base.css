@@ -1,0 +1,67 @@
+/* =====================================================================
+   vast-themix — socle commun (Famidex, Defidex).
+   À charger APRÈS themes.css. Les couleurs viennent des variables --vx-*.
+   ===================================================================== */
+
+:root {
+  /* Polices : un site qui héberge lui-même Ysabeau (next/font…) peut
+     redéfinir ces deux variables vers ses propres familles. */
+  --vx-font: "Ysabeau", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vx-font-titre: "Ysabeau SC", "Ysabeau", system-ui, sans-serif;
+
+  /* Échelle d'arrondis : fenêtres / cartes / champs et boutons / étiquettes */
+  --vx-r-xl: 14px;
+  --vx-r-lg: 10px;
+  --vx-r-md: 7px;
+  --vx-r-sm: 4px;
+}
+
+/* ---------- Page ---------- */
+body {
+  margin: 0;
+  font-family: var(--vx-font);
+  font-size: 16px;
+  line-height: 1.45;
+  /* Ysabeau utilise des chiffres « à l'ancienne » par défaut (0 ≈ o) */
+  font-variant-numeric: lining-nums;
+  color: var(--vx-ink);
+  background: var(--vx-bg-deco), var(--vx-bg);
+  background-attachment: fixed;
+}
+
+/* ---------- Barres de défilement : fines, teintées d'accent ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--vx-accent) 45%, var(--vx-line)) transparent;
+}
+html {
+  scrollbar-color: color-mix(in srgb, var(--vx-accent) 45%, var(--vx-line)) var(--vx-bg);
+}
+
+/* ---------- Castor qui cligne des yeux ----------
+   3 images côte à côte ; affiché à 48 px = moitié des 96 px d'origine. */
+.vx-castor {
+  width: 48px; height: 48px; flex: none;
+  background: url("./assets/castor/castor-clin-strip.png") 0 0 / 300% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: vx-cligne 4.5s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes vx-cligne {
+  0%   { background-position: 0 0; }
+  88%  { background-position: 50% 0; }
+  90%  { background-position: 100% 0; }
+  93%  { background-position: 50% 0; }
+  95%  { background-position: 0 0; }
+  100% { background-position: 0 0; }
+}
+/* Tonneau au clic : ajouter .vx-tonneau sur le conteneur, la retirer à animationend. */
+.vx-tonneau { animation: vx-tonneau .75s cubic-bezier(.45, 0, .25, 1); }
+@keyframes vx-tonneau {
+  0%   { transform: rotate(0) scale(1); }
+  45%  { transform: rotate(190deg) scale(.82); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-castor, .vx-tonneau { animation: none; }
+}

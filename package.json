@@ -1,0 +1,22 @@
+{
+  "name": "vast-themix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Charte graphique partagée de Famidex et Defidex : thèmes, polices, socle CSS, castor et sélecteur de thème.",
+  "type": "module",
+  "exports": {
+    ".": "./dist/themix.mjs",
+    "./themix.js": "./dist/themix.js",
+    "./themes.css": "./dist/themes.css",
+    "./base.css": "./dist/base.css",
+    "./polices.css": "./dist/polices.css",
+    "./themes": "./src/themes.mjs",
+    "./assets/*": "./dist/assets/*"
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "node scripts/generer.mjs",
+    "verifier": "node scripts/generer.mjs --verifier"
+  },
+  "engines": { "node": ">=20" }
+}

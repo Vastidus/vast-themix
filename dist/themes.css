@@ -1,0 +1,169 @@
+/* =====================================================================
+   vast-themix — thèmes. FICHIER GÉNÉRÉ par scripts/generer.mjs :
+   modifier src/themes.mjs puis lancer « npm run build ».
+   Sans data-theme : « Auto », Classique clair ou sombre selon le système.
+   ===================================================================== */
+
+:root {
+  --vx-bg: #f3ecdc;
+  --vx-bg-deco: radial-gradient(1200px 600px at 10% -10%, #fff7e3 0%, transparent 60%);
+  --vx-panel: #fffaf0;
+  --vx-panel-2: #f7efdd;
+  --vx-ink: #2d2416;
+  --vx-muted: #7a6a52;
+  --vx-line: #dccfb4;
+  --vx-accent: #b5651d;
+  --vx-on-accent: #ffffff;
+  --vx-ok: #4c8a2f;
+  --vx-ok-bg: #e7f2dc;
+  --vx-on-ok: #ffffff;
+  --vx-danger: #c0392b;
+  --vx-shadow: 0 1px 3px rgba(60, 40, 10, .12);
+  --vx-pop-shadow: 0 10px 30px rgba(60, 40, 10, .22);
+  color-scheme: light;
+  /* Jetons facultatifs : repli sur l'accent, pas d'en-tête plein. */
+  --vx-accent-2: var(--vx-accent);
+  --vx-touche: var(--vx-accent);
+  --vx-entete: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --vx-bg: #1b1812;
+    --vx-bg-deco: none;
+    --vx-panel: #26221a;
+    --vx-panel-2: #2d281f;
+    --vx-ink: #eee4cf;
+    --vx-muted: #a8987c;
+    --vx-line: #3d3628;
+    --vx-accent: #e09a52;
+    --vx-on-accent: #1b1812;
+    --vx-ok: #8cc66a;
+    --vx-ok-bg: #26331c;
+    --vx-on-ok: #1b1812;
+    --vx-danger: #e57368;
+    --vx-shadow: none;
+    --vx-pop-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="classique"] { color-scheme: light; }
+
+/* Dofus 3 — Nuit */
+:root[data-theme="d3-nuit"] {
+  --vx-bg: #121417;
+  --vx-bg-deco: radial-gradient(900px 500px at 50% -20%, #232a31 0%, transparent 70%);
+  --vx-panel: #1d2126;
+  --vx-panel-2: #252a30;
+  --vx-ink: #ece3cf;
+  --vx-muted: #9a9384;
+  --vx-line: #3a3324;
+  --vx-accent: #d9a648;
+  --vx-on-accent: #17140d;
+  --vx-ok: #9ccc5a;
+  --vx-ok-bg: #1f2a1a;
+  --vx-on-ok: #121417;
+  --vx-danger: #e57368;
+  --vx-shadow: 0 0 0 1px rgba(217, 166, 72, .08), 0 4px 12px rgba(0, 0, 0, .35);
+  --vx-pop-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* Dofus 3 — Bois */
+:root[data-theme="d3-bois"] {
+  --vx-bg: #1c140e;
+  --vx-bg-deco: radial-gradient(1000px 600px at 0% 0%, #2f2116 0%, transparent 65%);
+  --vx-panel: #2a1f16;
+  --vx-panel-2: #33261b;
+  --vx-ink: #f1e2c6;
+  --vx-muted: #b39b7a;
+  --vx-line: #4d3a28;
+  --vx-accent: #e8913a;
+  --vx-on-accent: #1c140e;
+  --vx-ok: #a9c75b;
+  --vx-ok-bg: #2c2e17;
+  --vx-on-ok: #1c140e;
+  --vx-danger: #e57368;
+  --vx-shadow: inset 0 1px 0 rgba(255, 220, 170, .05), 0 3px 10px rgba(0, 0, 0, .4);
+  --vx-pop-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* Incarnam */
+:root[data-theme="incarnam"] {
+  --vx-bg: #e6f0f7;
+  --vx-bg-deco: radial-gradient(800px 400px at 80% -10%, #ffffff 0%, transparent 70%), radial-gradient(600px 300px at 0% 30%, #f6fbff 0%, transparent 70%);
+  --vx-panel: #ffffff;
+  --vx-panel-2: #f1f7fb;
+  --vx-ink: #1f3244;
+  --vx-muted: #64788a;
+  --vx-line: #c9dbe8;
+  --vx-accent: #2f86c4;
+  --vx-on-accent: #ffffff;
+  --vx-ok: #3f9a5a;
+  --vx-ok-bg: #e2f4e7;
+  --vx-on-ok: #ffffff;
+  --vx-danger: #c0392b;
+  --vx-shadow: 0 2px 8px rgba(47, 134, 196, .12);
+  --vx-pop-shadow: 0 12px 30px rgba(31, 50, 68, .2);
+  color-scheme: light;
+}
+
+/* Amakna */
+:root[data-theme="amakna"] {
+  --vx-bg: #161d14;
+  --vx-bg-deco: radial-gradient(1000px 500px at 100% 0%, #24321e 0%, transparent 65%);
+  --vx-panel: #1f281b;
+  --vx-panel-2: #273222;
+  --vx-ink: #e8eed9;
+  --vx-muted: #9aa98a;
+  --vx-line: #34442c;
+  --vx-accent: #d6bf5a;
+  --vx-on-accent: #161d14;
+  --vx-ok: #8fd16a;
+  --vx-ok-bg: #22361b;
+  --vx-on-ok: #161d14;
+  --vx-danger: #e57368;
+  --vx-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+  --vx-pop-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* Frigost */
+:root[data-theme="frigost"] {
+  --vx-bg: #0d1822;
+  --vx-bg-deco: radial-gradient(900px 500px at 50% -10%, #1b3347 0%, transparent 70%);
+  --vx-panel: #142433;
+  --vx-panel-2: #1a2e40;
+  --vx-ink: #e3f1fb;
+  --vx-muted: #8eaabf;
+  --vx-line: #24405a;
+  --vx-accent: #7fd0f0;
+  --vx-on-accent: #0d1822;
+  --vx-ok: #8be0c4;
+  --vx-ok-bg: #133430;
+  --vx-on-ok: #0d1822;
+  --vx-danger: #e57368;
+  --vx-shadow: 0 0 0 1px rgba(127, 208, 240, .06), 0 4px 14px rgba(0, 0, 0, .4);
+  --vx-pop-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* Otomaï */
+:root[data-theme="otomai"] {
+  --vx-bg: #efe4cc;
+  --vx-bg-deco: radial-gradient(900px 500px at 100% 0%, #d8efe9 0%, transparent 60%);
+  --vx-panel: #fbf5e7;
+  --vx-panel-2: #f3ead4;
+  --vx-ink: #2b2a1f;
+  --vx-muted: #7b7660;
+  --vx-line: #d9cba6;
+  --vx-accent: #178a83;
+  --vx-on-accent: #ffffff;
+  --vx-ok: #5a8f2b;
+  --vx-ok-bg: #e5f0d3;
+  --vx-on-ok: #ffffff;
+  --vx-danger: #c0392b;
+  --vx-shadow: 0 1px 4px rgba(70, 55, 20, .14);
+  --vx-pop-shadow: 0 12px 30px rgba(70, 55, 20, .25);
+  color-scheme: light;
+}

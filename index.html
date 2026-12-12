@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vast-themix — atelier des thèmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.gooongleapis.com/css2?family=Ysabeau:wght@400;500;600;700&family=Ysabeau+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   1. L'atelier (barre latérale) : volontairement neutre, hors thème.
+   ===================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: grid; grid-template-columns: 340px 1fr; height: 100vh;
+  font: 14px/1.4 system-ui, "Segoe UI", sans-serif; color: #1d1d1f; background: #e9e9ec;
+}
+aside {
+  overflow-y: auto; background: #fafafa; border-right: 1px solid #d4d4d8; padding: 14px 14px 40px;
+}
+aside h1 { font-size: 16px; margin: 0 0 2px; }
+aside .sub { color: #71717a; font-size: 12px; margin: 0 0 14px; }
+aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #71717a; margin: 18px 0 8px; }
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.th {
+  all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 5px;
+  border: 2px solid transparent; border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+.th:hover { border-color: #d4d4d8; }
+.th[aria-checked="true"] { border-color: #2563eb; }
+.th .sw { position: relative; height: 40px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); overflow: hidden; }
+.th .sw i { position: absolute; display: block; }
+.th small { font-weight: 500; color: #a16207; }
+.th .mod { color: #2563eb; }
+.fields { display: grid; gap: 5px; }
+.f { display: grid; grid-template-columns: 1fr 34px 78px; gap: 6px; align-items: center; font-size: 12px; }
+.f input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid #d4d4d8; border-radius: 4px; background: none; cursor: pointer; }
+.f input[type=text], .ft textarea { font: 12px ui-monospace, Consolas, monospace; padding: 3px 5px; border: 1px solid #d4d4d8; border-radius: 4px; width: 100%; }
+.ft { display: grid; gap: 3px; font-size: 12px; margin-top: 6px; }
+.ft textarea { height: 46px; resize: vertical; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; margin-bottom: 6px; cursor: pointer; }
+.opts label span small { display: block; color: #71717a; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn {
+  font: 600 12px system-ui, sans-serif; padding: 6px 10px; border-radius: 5px; cursor: pointer;
+  border: 1px solid #d4d4d8; background: #fff; color: #1d1d1f;
+}
+.btn:hover { border-color: #2563eb; }
+.btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.contrastes { display: grid; gap: 3px; font-size: 12px; }
+.contrastes div { display: flex; justify-content: space-between; gap: 8px; }
+.contrastes b { font-variant-numeric: tabular-nums; }
+.ok { color: #15803d; } .moyen { color: #a16207; } .ko { color: #b91c1c; }
+#export { width: 100%; height: 160px; font: 11px ui-monospace, Consolas, monospace; margin-top: 8px; display: none; }
+
+/* Barre du haut de la zone d'aperçu */
+.stage { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px;
+  background: #fafafa; border-bottom: 1px solid #d4d4d8;
+}
+.toolbar .seg { display: inline-flex; border: 1px solid #d4d4d8; border-radius: 6px; overflow: hidden; }
+.toolbar .seg button { all: unset; cursor: pointer; padding: 5px 11px; font-weight: 600; font-size: 12.5px; }
+.toolbar .seg button + button { border-left: 1px solid #d4d4d8; }
+.toolbar .seg button[aria-pressed="true"] { background: #1d1d1f; color: #fff; }
+.toolbar .spacer { flex: 1; }
+.viewport { flex: 1; overflow: auto; padding: 18px; }
+.frame { margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.18); transition: max-width .25s; }
+.frame.desktop { max-width: 1240px; }
+.frame.mobile { max-width: 390px; }
+.planche { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+.planche figure { margin: 0; }
+.planche figcaption { font-weight: 700; font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.planche figcaption button { font-size: 11px; }
+.planche .frame { box-shadow: 0 3px 14px rgba(0,0,0,.15); }
+.planche .dx { min-height: 0; }
+
+/* =====================================================================
+   2. Le site : reproduction des styles Defidex, pilotés par --vx-*.
+   ===================================================================== */
+.dx {
+  --primary: var(--vx-accent);
+  --r-xl: 14px; --r-lg: 10px; --r-md: 7px; --r-sm: 4px;
+  container-type: inline-size;
+  font-family: "Ysabeau", system-ui, sans-serif; font-size: 16px; line-height: 1.45;
+  font-variant-numeric: lining-nums;
+  color: var(--vx-ink);
+  background: var(--vx-bg-deco), var(--vx-bg);
+  min-height: 600px;
+}
+.dx * { border-color: var(--vx-line); }
+.dx h1, .dx h2, .dx h3, .dx .hd { font-family: "Ysabeau SC", "Ysabeau", system-ui, sans-serif; }
+.dx h1, .dx h2, .dx h3, .dx p { margin: 0; }
+.dx ul, .dx ol { list-style: none; margin: 0; padding: 0; }
+.dx svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dx .muted { color: var(--vx-muted); }
+.dx .acc { color: var(--vx-touche); }
+.dx .wrap { max-width: 1024px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 40px; }
+.dx .wrap.tight { gap: 20px; }
+
+/* En-tête */
+.dx header {
+  max-width: 1400px; margin: 0 auto; padding: 18px 24px 14px;
+  display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; align-items: center; gap: 10px 12px;
+}
+.dx .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dx .logo-blink {
+  width: 48px; height: 48px; flex: none;
+  background: url("dist/assets/castor/castor-clin-strip.png") 0 0 / 300% 100% no-repeat;
+  image-rendering: pixelated; animation: blink 4.5s infinite steps(1, end);
+}
+@keyframes blink { 0%{background-position:0 0} 88%{background-position:50% 0} 90%{background-position:100% 0} 93%{background-position:50% 0} 95%,100%{background-position:0 0} }
+.dx .nom { font-family: "Ysabeau SC", sans-serif; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: .01em; }
+.dx .nom b { color: var(--vx-touche); }
+.dx .tagline { font-size: 13px; color: var(--vx-muted); margin-top: 2px; }
+.dx nav {
+  display: inline-flex; height: 40px; gap: 2px; padding: 3px; border: 1px solid var(--vx-line);
+  border-radius: var(--r-md); background: var(--vx-panel); box-shadow: var(--vx-shadow);
+}
+.dx nav a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; border-radius: var(--r-sm);
+  font-family: "Ysabeau SC", sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .02em;
+  color: inherit; text-decoration: none; cursor: default;
+}
+.dx nav a:hover { color: var(--vx-accent); }
+.dx nav a[aria-current] { background: var(--vx-accent); color: var(--vx-on-accent); }
+.dx .usr {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px; border: 1px solid var(--vx-line);
+  border-radius: var(--r-md); background: var(--vx-panel); box-shadow: var(--vx-shadow); font-weight: 600; font-size: 14px;
+}
+.dx .usr img { width: 26px; height: 26px; image-rendering: pixelated; }
+.dx .usr .moi { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--vx-panel-2); font-size: 12px; font-family: "Ysabeau SC"; }
+.dx .pal {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--vx-line); border-radius: var(--r-md);
+  background: var(--vx-panel); color: var(--vx-accent); box-shadow: var(--vx-shadow);
+}
+.dx .pal svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* Briques */
+.dx .card { border: 1px solid var(--vx-line); border-radius: var(--r-lg); background: var(--vx-panel); box-shadow: var(--vx-shadow); padding: 16px; }
+.dx .card.accent { border-color: var(--vx-touche); }
+.dx .b {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px;
+  border-radius: var(--r-lg); border: 1px solid transparent; font-family: "Ysabeau SC", sans-serif; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all .15s; white-space: nowrap; color: inherit; background: none;
+}
+.dx .b.p { background: var(--vx-accent); color: var(--vx-on-accent); }
+.dx .b.p:hover { background: color-mix(in srgb, var(--vx-accent) 80%, transparent); }
+.dx .b.o { border-color: var(--vx-line); background: var(--vx-bg); }
+.dx .b.o:hover { background: var(--vx-panel-2); }
+.dx .b.ok { background: var(--vx-ok); color: var(--vx-on-ok); }
+.dx .b.ko { background: color-mix(in srgb, var(--vx-danger) 12%, transparent); color: var(--vx-danger); }
+.dx .b.gh:hover { background: var(--vx-panel-2); }
+.dx .b.lg { height: 48px; padding: 0 32px; font-size: 18px; }
+.dx .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: var(--r-sm); padding: 2px 8px; font-size: 12px; font-weight: 600; }
+.dx .pill img { width: 16px; height: 16px; }
+.dx .pill svg.i { width: 14px; height: 14px; }
+.dx .pill.neutre { border: 1px solid var(--vx-line); background: var(--vx-panel-2); }
+.dx .pill.interdit { border: 1px solid color-mix(in srgb, var(--vx-danger) 35%, transparent); background: color-mix(in srgb, var(--vx-danger) 10%, transparent); color: var(--vx-danger); }
+.dx .pill.acc { background: color-mix(in srgb, var(--vx-accent) 10%, transparent); color: var(--vx-accent); }
+.dx .pill.plein { background: var(--vx-accent); color: var(--vx-on-accent); }
+.dx .badge { display: inline-flex; border-radius: var(--r-sm); padding: 2px 6px; font-family: "Ysabeau SC"; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dx .badge.encours { background: color-mix(in srgb, var(--vx-accent) 15%, transparent); color: var(--vx-accent); }
+.dx .badge.parfait { background: var(--vx-ok); color: var(--vx-on-ok); }
+.dx .badge.reussi { background: var(--vx-ok-bg); color: var(--vx-ok); }
+.dx .badge.echoue { background: color-mix(in srgb, var(--vx-danger) 12%, transparent); color: var(--vx-danger); }
+.dx .badge.abandon { background: var(--vx-panel-2); color: var(--vx-muted); }
+.dx .stars { display: inline-flex; font-size: 16px; }
+.dx .stars svg { width: 1em; height: 1em; }
+.dx .grid3 { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+.dx .grid4 { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); }
+.dx .num {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md);
+  background: var(--vx-accent); color: var(--vx-on-accent); font-family: "Ysabeau SC"; font-weight: 700;
+}
+.dx .row { display: flex; align-items: center; gap: 8px; }
+.dx .between { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dx a.lien { color: var(--vx-accent); font-family: "Ysabeau SC"; font-weight: 600; text-decoration: none; }
+.dx a.lien:hover { text-decoration: underline; }
+.dx .defi { display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, transform .15s, box-shadow .15s; cursor: pointer; }
+.dx .defi:hover { border-color: var(--vx-accent); }
+.dx .defi:hover h3 { color: var(--vx-accent); }
+.dx .defi h3 { font-size: 18px; line-height: 1.15; }
+.dx .defi ul { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Accueil */
+.dx .hero { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.dx .hero img { width: 112px; height: 112px; image-rendering: pixelated; }
+.dx .hero h1 { font-size: 48px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.dx .hero p { max-width: 42rem; font-size: 18px; color: var(--vx-muted); text-wrap: pretty; }
+.dx h2.sec { font-size: 24px; }
+.dx .center { text-align: center; }
+
+/* Série */
+.dx .fil { font-size: 14px; color: var(--vx-muted); }
+.dx .fil b { color: var(--vx-ink); }
+.dx .donjon { display: flex; gap: 14px; align-items: center; }
+.dx .donjon img { width: 56px; height: 56px; padding: 6px; border-radius: var(--r-md); background: var(--vx-panel-2); border: 1px solid var(--vx-line); object-fit: contain; }
+.dx .donjon .etq { font-family: "Ysabeau SC"; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--vx-touche); font-weight: 700; }
+.dx .donjon h2 { font-size: 26px; line-height: 1.1; }
+.dx .regles { display: grid; gap: 6px; }
+.dx .regles li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-md); background: var(--vx-panel-2); font-weight: 600; font-size: 15px; }
+.dx .regles li img { width: 20px; height: 20px; }
+.dx .regles li.int { background: color-mix(in srgb, var(--vx-danger) 10%, transparent); color: var(--vx-danger); }
+.dx .bonus label { display: flex; gap: 8px; align-items: center; font-size: 15px; padding: 3px 0; cursor: pointer; }
+.dx .bonus input { accent-color: var(--vx-touche); width: 16px; height: 16px; }
+.dx .sep { border-top: 1px solid var(--vx-line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.dx .hist { border: 1px solid var(--vx-line); border-radius: var(--r-lg); background: var(--vx-panel); box-shadow: var(--vx-shadow); overflow: hidden; }
+.dx .hist li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.dx .hist li + li { border-top: 1px solid var(--vx-line); }
+.dx .hist .n { width: 24px; font-family: "Ysabeau SC"; font-weight: 700; color: var(--vx-muted); }
+.dx .hist .t { flex: 1; min-width: 0; }
+.dx .hist .t b { display: block; font-weight: 600; }
+.dx .hist .t span { display: block; font-size: 12px; color: var(--vx-muted); }
+.dx .progress { height: 10px; border-radius: 99px; background: var(--vx-panel-2); border: 1px solid var(--vx-line); overflow: hidden; }
+.dx .progress i { display: block; height: 100%; width: 40%; background: var(--vx-ok); }
+.dx .side { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+.dx .kv { display: grid; gap: 8px; font-size: 14px; }
+.dx .kv div { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Tableau de bord */
+.dx .tuile { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dx .tuile .l { font-family: "Ysabeau SC"; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--vx-muted); }
+.dx .tuile .v { font-size: 30px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dx .tuile .d { font-size: 14px; color: var(--vx-muted); }
+.dx .serie { display: flex; align-items: center; gap: 12px; }
+.dx .serie .t { flex: 1; min-width: 0; }
+.dx .serie .t b { font-family: "Ysabeau SC"; font-size: 17px; }
+.dx .serie .t span { display: block; font-size: 13px; color: var(--vx-muted); }
+.dx .pop {
+  border: 1px solid var(--vx-line); border-radius: var(--r-xl); background: var(--vx-panel); box-shadow: var(--vx-pop-shadow);
+  padding: 14px 16px; display: flex; gap: 12px; align-items: center;
+}
+.dx .pop img { width: 56px; image-rendering: pixelated; }
+.dx footer { border-top: 1px solid var(--vx-line); padding: 18px 24px; font-size: 13px; color: var(--vx-muted); text-align: center; }
+
+/* Mobile : le cadre de 390 px déclenche les requêtes de conteneur. */
+@container (max-width: 700px) {
+  .dx header { grid-template-columns: minmax(0,1fr) auto; padding: 16px 16px 12px; }
+  .dx header nav { grid-column: 1; order: 3; display: flex; }
+  .dx header nav a { flex: 1; justify-content: center; padding: 0 6px; font-size: 13px; gap: 4px; }
+  .dx header vx-theme-picker { order: 4; }
+  .dx .tagline { display: none; }
+  .dx .hero h1 { font-size: 34px; }
+  .dx .grid3, .dx .side { grid-template-columns: 1fr; }
+  .dx .grid4 { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 420px) { .dx header nav a span { display: none; } }
+
+/* =====================================================================
+   3. Pistes « plus attrayant » : options cumulables (hors couleurs).
+   ===================================================================== */
+/* Boutons en relief */
+.dx.o-relief .b.p, .dx.o-relief .num, .dx.o-relief nav a[aria-current], .dx.o-relief .pill.plein {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vx-accent) 82%, #fff) 0%, var(--vx-accent) 55%, color-mix(in srgb, var(--vx-accent) 80%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 color-mix(in srgb, var(--vx-accent) 55%, #000);
+  text-shadow: 0 1px 0 rgba(0,0,0,.15);
+}
+.dx.o-relief .b.ok {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vx-ok) 82%, #fff), var(--vx-ok) 55%, color-mix(in srgb, var(--vx-ok) 80%, #000));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 2px 0 color-mix(in srgb, var(--vx-ok) 55%, #000);
+}
+/* Cartes à liseré d'accent */
+.dx.o-liseret .card { border-top: 3px solid var(--vx-touche); }
+.dx.o-liseret .hist { border-top: 3px solid var(--vx-touche); }
+/* Titre d'accroche en dégradé */
+.dx.o-degrade .hero h1 .acc, .dx.o-degrade .nom b {
+  background: linear-gradient(90deg, var(--vx-touche), var(--vx-accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Cartes qui se soulèvent au survol */
+.dx.o-lift .defi:hover, .dx.o-lift .card.hov:hover { transform: translateY(-3px); box-shadow: var(--vx-pop-shadow); }
+/* Panneaux translucides (verre dépoli) */
+.dx.o-verre .card, .dx.o-verre .hist, .dx.o-verre nav, .dx.o-verre .usr, .dx.o-verre .pal {
+  background: color-mix(in srgb, var(--vx-panel) 72%, transparent); backdrop-filter: blur(8px);
+}
+/* Fond avec motif discret */
+.dx.o-motif {
+  background:
+    var(--vx-bg-deco),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--vx-ink) 9%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--vx-bg);
+}
+/* Arrondis plus généreux */
+.dx.o-rond { --r-xl: 20px; --r-lg: 16px; --r-md: 11px; --r-sm: 7px; }
+/* Bandeau d'en-tête plein */
+.dx.o-bandeau header { max-width: none; background: var(--vx-panel); border-bottom: 1px solid var(--vx-line); box-shadow: var(--vx-shadow); }
+.dx.o-bandeau header nav, .dx.o-bandeau header .usr { background: var(--vx-bg); box-shadow: none; }
+
+/* En-tête coloré (jeton facultatif --vx-entete, propre au thème) */
+.dx.a-entete header { max-width: none; background: var(--vx-entete); color: var(--vx-on-entete); border-bottom: 3px solid var(--vx-touche); }
+.dx.a-entete header .tagline { color: color-mix(in srgb, var(--vx-on-entete) 70%, transparent); }
+.dx.a-entete header nav, .dx.a-entete header .usr {
+  background: color-mix(in srgb, var(--vx-on-entete) 8%, transparent); border-color: color-mix(in srgb, var(--vx-on-entete) 18%, transparent); box-shadow: none;
+}
+.dx.a-entete header nav a:hover { color: var(--vx-touche); }
+.dx.a-entete header nav a[aria-current] { background: var(--vx-touche); color: var(--vx-entete); }
+.dx.a-entete header .usr .moi { background: color-mix(in srgb, var(--vx-on-entete) 14%, transparent); }
+.dx.a-entete footer { background: var(--vx-entete); color: color-mix(in srgb, var(--vx-on-entete) 70%, transparent); border-top: 3px solid var(--vx-touche); }
+.dx.a-entete footer .lien { color: var(--vx-touche); }
+
+/* =====================================================================
+   4. Écrans Famidex (reproduction de style.css de Famidex).
+   --fx-familier / --fx-apparat sont propres à Famidex (hors charte).
+   ===================================================================== */
+.dx .fx { --fx-familier: #2f6f8a; --fx-apparat: #7a4fa3; --fx-r: 12px; }
+.dx .fxh { max-width: 1400px; margin: 0 auto; padding: 18px 24px 12px; display: flex; align-items: center; gap: 12px; }
+.dx .fxh .brand { flex: 1; }
+.dx .fxh .nom { font-size: 24px; color: var(--vx-touche); }
+.dx .fxh .tagline { color: var(--vx-touche); opacity: .85; }
+.dx .fx-seg { display: inline-flex; gap: 2px; padding: 3px; height: 40px; box-sizing: border-box; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); box-shadow: var(--vx-shadow); }
+.dx .fx-seg a { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: var(--r-sm); font-family: "Ysabeau SC"; font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.dx .fx-seg a[aria-current] { background: var(--vx-accent); color: var(--vx-on-accent); }
+.dx .fx-seg svg, .dx .fx-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.dx .fx-bar { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dx .fx-prog { flex: 0 1 520px; font-size: 14px; color: var(--vx-muted); }
+.dx .fx-prog b { color: var(--vx-ink); }
+.dx .fx-prog .pct { float: right; color: var(--vx-ok); font-weight: 700; }
+.dx .fx-prog .rail { height: 8px; margin-top: 6px; border-radius: 99px; background: var(--vx-panel-2); border: 1px solid var(--vx-line); overflow: hidden; }
+.dx .fx-prog .rail i { display: block; height: 100%; width: 37%; background: var(--vx-ok); }
+.dx .fx-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); box-shadow: var(--vx-shadow); font-family: "Ysabeau SC"; font-weight: 700; font-size: 14px; color: var(--vx-ink); }
+.dx .fx-btn svg { color: var(--vx-accent); }
+.dx .fx-btn.carre { width: 40px; padding: 0; justify-content: center; }
+.dx .fx-recherche { max-width: 1400px; margin: 12px auto 0; padding: 0 24px; display: flex; gap: 10px; }
+.dx .fx-recherche .champ { flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); color: var(--vx-muted); }
+.dx .fx-compteurs { display: inline-flex; align-items: center; gap: 14px; padding: 0 12px 0 4px; height: 40px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); font-size: 13px; font-weight: 700; }
+.dx .fx-compteurs .actif { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--vx-accent); color: var(--vx-on-accent); }
+.dx .fx-filtres { max-width: 1400px; margin: 10px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.dx .fx-pills { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); }
+.dx .fx-pills span { padding: 4px 10px; border-radius: var(--r-sm); font-weight: 600; }
+.dx .fx-pills span.on { background: color-mix(in srgb, var(--vx-accent) 15%, transparent); color: var(--vx-accent); }
+.dx .fx-select { display: inline-flex; justify-content: space-between; align-items: center; width: 150px; height: 34px; padding: 0 12px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-panel); font-weight: 600; }
+.dx .fx-select::after { content: "▾"; color: var(--vx-muted); }
+.dx .fx-filtres .n { margin-left: auto; color: var(--vx-muted); }
+.dx .fx-grille { max-width: 1400px; margin: 0 auto; padding: 14px 24px 28px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.dx .fx-carte { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--vx-line); border-radius: var(--fx-r); background: var(--vx-panel); box-shadow: var(--vx-shadow); }
+.dx .fx-carte.owned { border-color: var(--vx-ok); background: linear-gradient(var(--vx-ok-bg), var(--vx-panel) 60%); }
+.dx .fx-tete { display: flex; gap: 10px; align-items: center; position: relative; }
+.dx .fx-tete img { width: 64px; height: 64px; object-fit: contain; flex: none; background: var(--vx-panel-2); border-radius: var(--fx-r); }
+.dx .fx-tete h3 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
+.dx .fx-tete .coeur { position: absolute; top: 0; right: 0; color: var(--vx-muted); font-size: 18px; }
+.dx .fx-tete .coeur.on { color: #e0457b; }
+.dx .fx-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; color: #fff; background: var(--fx-familier); }
+.dx .fx-tag.apparat { background: var(--fx-apparat); }
+.dx .fx-stats { display: grid; gap: 3px; font-size: 14px; }
+.dx .fx-stats li { display: flex; align-items: center; gap: 6px; }
+.dx .fx-stats img { width: 20px; height: 20px; }
+.dx .fx-obt { border-top: 1px dashed var(--vx-line); padding-top: 8px; font-size: 13px; display: grid; gap: 3px; }
+.dx .fx-obt .l { font-family: "Ysabeau SC"; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--vx-muted); font-weight: 700; }
+.dx .fx-obt .z { color: var(--vx-accent); font-size: 12px; }
+.dx .fx-cout { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 1px 8px; border-radius: 14px; background: var(--vx-panel-2); border: 1px solid var(--vx-line); font-size: 12px; }
+.dx .fx-coord { color: var(--vx-accent); border: 1px dashed color-mix(in srgb, var(--vx-accent) 60%, transparent); border-radius: 3px; padding: 0 3px; font-size: 12px; }
+.dx .fx-desc { font-size: 13px; color: var(--vx-muted); }
+.dx .fx-own { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px dashed var(--vx-line); color: var(--vx-muted); background: var(--vx-panel-2); font-family: "Ysabeau SC"; font-weight: 700; font-size: 14px; }
+.dx .fx-carte.owned .fx-own { border-style: solid; border-color: var(--vx-ok); background: var(--vx-ok); color: var(--vx-bg); }
+/* XP */
+.dx .fx-panneau { margin: 0 24px 14px; padding: 14px 18px; border: 1px solid var(--vx-line); border-radius: var(--fx-r); background: var(--vx-panel); box-shadow: var(--vx-shadow); }
+.dx .fx-panneau h2 { font-size: 17px; color: var(--vx-touche); margin-bottom: 10px; }
+.dx .fx-champs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; font-size: 13px; color: var(--vx-muted); }
+.dx .fx-champs span { display: block; margin-top: 4px; height: 38px; line-height: 38px; padding: 0 12px; border: 1px solid var(--vx-line); border-radius: var(--r-md); background: var(--vx-bg); color: var(--vx-ink); font-size: 15px; }
+.dx .fx-onglets { margin: 0 24px; display: flex; gap: 4px; }
+.dx .fx-onglets span { padding: 8px 18px; border: 1px solid var(--vx-line); border-bottom: 0; border-radius: var(--fx-r) var(--fx-r) 0 0; font-family: "Ysabeau SC"; font-weight: 700; color: var(--vx-muted); background: var(--vx-panel-2); }
+.dx .fx-onglets span.on { color: var(--vx-touche); background: var(--vx-panel); }
+.dx .fx-table { margin: 0 24px 28px; border: 1px solid var(--vx-line); border-radius: 0 var(--fx-r) var(--fx-r) var(--fx-r); background: var(--vx-panel); padding: 10px 18px 6px; }
+.dx .fx-aide { margin: 6px 0 12px; padding: 10px 14px; border: 1px dashed color-mix(in srgb, var(--vx-accent) 70%, transparent); border-radius: var(--r-md); background: color-mix(in srgb, var(--vx-accent) 8%, transparent); font-size: 14px; }
+.dx .fx-table table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dx .fx-table th { font-family: "Ysabeau SC"; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--vx-muted); text-align: right; padding: 8px 10px; }
+.dx .fx-table th:first-child, .dx .fx-table td:first-child { text-align: left; }
+.dx .fx-table td { padding: 8px 10px; border-top: 1px solid var(--vx-line); text-align: right; }
+.dx .fx-table tr.ref td { background: color-mix(in srgb, var(--vx-accent) 8%, transparent); }
+.dx .fx-table .res { display: flex; align-items: center; gap: 10px; }
+.dx .fx-table .res img { width: 32px; height: 32px; }
+.dx .fx-table .res small { display: block; color: var(--vx-muted); font-size: 12px; }
+.dx .fx-table .prix { color: var(--vx-muted); opacity: .7; }
+.dx .fx-table .boss { color: #e0a82e; }
+@container (max-width: 700px) {
+  .dx .fxh { flex-wrap: wrap; padding: 14px 16px 10px; }
+  .dx .fxh .tagline { display: none; }
+  .dx .fx-bar, .dx .fx-recherche, .dx .fx-filtres, .dx .fx-grille { padding-left: 16px; padding-right: 16px; }
+  .dx .fx-compteurs { display: none; }
+  .dx .fx-champs { grid-template-columns: 1fr 1fr; }
+  .dx .fx-panneau { margin: 0 12px 12px; }
+  .dx .fx-table { margin: 0 12px 20px; overflow-x: auto; }
+  .dx .fx-onglets { margin: 0 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= Atelier ======================= -->
+<aside>
+  <h1>vast-themix · atelier des thèmes</h1>
+  <p class="sub">Charte partagée de Famidex et Defidex. Aperçus statiques ; les retouches restent dans ce navigateur. Les thèmes « nouveau » sont des propositions, pas encore publiées.</p>
+
+  <h2>Thèmes</h2>
+  <div class="themes" id="themes" role="radiogroup"></div>
+
+  <h2>Couleurs du thème sélectionné</h2>
+  <div class="fields" id="fields"></div>
+  <div class="ft"><span>Décor du fond (<code>--vx-bg-deco</code>)</span><textarea id="deco"></textarea></div>
+  <div class="ft"><span>Ombre des cartes (<code>--vx-shadow</code>)</span><textarea id="shadow"></textarea></div>
+  <div class="btns" style="margin-top:8px">
+    <button class="btn" id="reset">Annuler mes retouches</button>
+    <button class="btn" id="dupliquer">Dupliquer en nouveau thème</button>
+  </div>
+
+  <h2>Contrastes (WCAG)</h2>
+  <div class="contrastes" id="contrastes"></div>
+
+  <h2>Pistes de style (hors couleurs)</h2>
+  <div class="opts" id="opts"></div>
+
+  <h2>Exporter</h2>
+  <div class="btns">
+    <button class="btn primary" id="exp">Générer le CSS</button>
+    <button class="btn" id="copier" hidden>Copier</button>
+  </div>
+  <textarea id="export" readonly></textarea>
+</aside>
+
+<!-- ======================= Aperçu ======================= -->
+<div class="stage">
+  <div class="toolbar">
+    <div class="seg" id="pages">
+      <button data-p="accueil" aria-pressed="true">Defidex · Accueil</button>
+      <button data-p="serie" aria-pressed="false">Série en cours</button>
+      <button data-p="bord" aria-pressed="false">Tableau de bord</button>
+    </div>
+    <div class="seg" id="pages-fx">
+      <button data-p="fx-collection" aria-pressed="false">Famidex · Collection</button>
+      <button data-p="fx-xp" aria-pressed="false">Famidex · XP</button>
+    </div>
+    <div class="seg" id="pages-cmp">
+      <button data-p="planche" aria-pressed="false">Comparer tous les thèmes</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg" id="tailles">
+      <button data-t="desktop" aria-pressed="true">Ordinateur</button>
+      <button data-t="mobile" aria-pressed="false">Mobile</button>
+    </div>
+  </div>
+  <div class="viewport" id="viewport"></div>
+</div>
+
+<!-- Icônes (tracés lucide) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="swords" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></symbol>
+  <symbol id="dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01M10 14h.01M15 6h.01M18 9h.01"/></symbol>
+  <symbol id="castle" viewBox="0 0 24 24"><path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"/><path d="M18 11V4H6v7"/><path d="M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4"/><path d="M22 11V9M2 11V9M6 4V2M18 4V2M10 4V2M14 4V2"/></symbol>
+  <symbol id="timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="skull" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path stroke="rgba(0,0,0,.25)" stroke-width="1" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></symbol>
+</svg>
+
+<!-- ======================= Gabarits des pages ======================= -->
+<template id="tpl-header">
+  <header>
+    <div class="brand">
+      <span class="logo-blink"></span>
+      <div><div class="nom">Defi<b>dex</b></div><div class="tagline">Défis &amp; donjons aléatoires de Dofus</div></div>
+    </div>
+    <nav>
+      <a data-nav="defis"><svg class="i"><use href="#swords"/></svg><span>Défis</span></a>
+      <a data-nav="series"><svg class="i"><use href="#dices"/></svg><span>Séries</span></a>
+      <a data-nav="chrono"><svg class="i"><use href="#timer"/></svg><span>Chrono</span></a>
+      <a data-nav="donjons"><svg class="i"><use href="#castle"/></svg><span>Donjons</span></a>
+    </nav>
+    <div class="usr"><img src="atelier/img/classes/8.png" alt=""><span>Krâmok · 200</span><span class="moi">Moi</span></div>
+    <vx-theme-picker mode="evenement"></vx-theme-picker>
+  </header>
+</template>
+
+<template id="tpl-footer">
+  <footer>Defidex — projet de fan, non affilié à Ankama · <a class="lien">Nouveautés</a></footer>
+</template>
+
+<template id="tpl-defis">
+  <div class="grid3">
+    <article class="card defi">
+      <div class="between"><h3>Le Moine</h3><span class="stars" data-n="4"></span></div>
+      <p class="muted" style="font-size:14px">Abandonner la puissance classique pour miser sur la sagesse.</p>
+      <ul>
+        <li class="pill neutre"><img src="atelier/img/stats/sagesse.png" alt="">Sagesse uniquement</li>
+        <li class="pill interdit"><svg class="i"><use href="#gem"/></svg>Sans Dofus</li>
+      </ul>
+    </article>
+    <article class="card defi">
+      <div class="between"><h3>Le Berserker</h3><span class="stars" data-n="7"></span></div>
+      <p class="muted" style="font-size:14px">Tout dans les dégâts, rien pour survivre.</p>
+      <ul>
+        <li class="pill neutre"><img src="atelier/img/stats/puissance.png" alt="">Puissance max</li>
+        <li class="pill interdit"><img src="atelier/img/stats/soin.png" alt="">Sans soin</li>
+        <li class="pill acc"><svg class="i"><use href="#dices"/></svg>Tirage au sort</li>
+      </ul>
+    </article>
+    <article class="card defi">
+      <div class="between"><h3>Le Démuni</h3><span class="stars" data-n="9"></span></div>
+      <p class="muted" style="font-size:14px">Ni panoplie, ni Dofus, ni trophées. Juste toi.</p>
+      <ul>
+        <li class="pill interdit"><svg class="i"><use href="#shield"/></svg>Sans équipement</li>
+        <li class="pill interdit"><svg class="i"><use href="#gem"/></svg>Sans Dofus</li>
+        <li class="pill acc"><svg class="i"><use href="#user"/></svg>Solo</li>
+      </ul>
+    </article>
+  </div>
+</template>
+
+<template id="tpl-accueil">
+  <div class="wrap">
+    <section class="hero">
+      <img src="dist/assets/castor/castor-fier-192.png" alt="">
+      <h1>Un défi. Un donjon tiré au sort.<br><span class="acc">Aucune excuse.</span></h1>
+      <p>Ton personnage 200 tourne en rond ? Defidex lui impose des builds atypiques et des contraintes dans des donjons tirés au hasard. De quoi redécouvrir Dofus 3 autrement.</p>
+      <div class="row" style="flex-wrap:wrap;justify-content:center">
+        <button class="b p">Voir les défis</button>
+        <button class="b o">Mon tableau de bord</button>
+      </div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <h2 class="sec center">Comment ça marche</h2>
+      <ol class="grid3">
+        <li class="card hov" style="display:flex;flex-direction:column;gap:8px"><span class="row"><span class="num">1</span><svg class="i acc" style="width:20px;height:20px"><use href="#swords"/></svg><b class="hd" style="font-size:18px">Choisis un défi</b></span><p class="muted" style="font-size:14px">Berserker, Moine, Démuni… Chaque défi impose un build et des règles : sans Dofus, sans soin, mono-élément…</p></li>
+        <li class="card hov" style="display:flex;flex-direction:column;gap:8px"><span class="row"><span class="num">2</span><svg class="i acc" style="width:20px;height:20px"><use href="#dices"/></svg><b class="hd" style="font-size:18px">Tire un donjon</b></span><p class="muted" style="font-size:14px">Le castor tire un donjon au hasard. Dans une série, tu ne retombes jamais deux fois sur le même.</p></li>
+        <li class="card hov" style="display:flex;flex-direction:column;gap:8px"><span class="row"><span class="num">3</span><svg class="i acc" style="width:20px;height:20px"><use href="#castle"/></svg><b class="hd" style="font-size:18px">Relève le défi</b></span><p class="muted" style="font-size:14px">Termine le donjon en respectant les règles, puis déclare ton résultat, sur l'honneur. Bonus tenus = réussite parfaite.</p></li>
+      </ol>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <div class="between"><h2 class="sec">Quelques défis pour commencer</h2><a class="lien">Les 17 défis →</a></div>
+      <slot data-tpl="tpl-defis"></slot>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:16px">
+      <h2 class="sec center">Encore trop facile ?</h2>
+      <div class="grid3">
+        <div class="card"><p class="row hd" style="font-size:18px;font-weight:700;gap:6px"><svg class="i acc"><use href="#user"/></svg>Héroïque <span class="muted">+1</span></p><p class="muted" style="font-size:14px">Le donjon se fait en solo.</p></div>
+        <div class="card"><p class="row hd" style="font-size:18px;font-weight:700;gap:6px"><svg class="i acc"><use href="#refresh"/></svg>Synchro <span class="muted">+1</span></p><p class="muted" style="font-size:14px">Ton équipement est plafonné au niveau du donjon tiré.</p></div>
+        <div class="card"><p class="row hd" style="font-size:18px;font-weight:700;gap:6px"><svg class="i acc"><use href="#moon"/></svg>Ombre <span class="muted">+2</span></p><p class="muted" style="font-size:14px">Une seule mort, la tienne ou celle d'un allié, et la série s'arrête.</p></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<template id="tpl-serie">
+  <div class="wrap tight">
+    <p class="fil"><a class="lien">Séries</a> › <b>Le Berserker</b> — série de 5 donjons</p>
+    <div class="between" style="align-items:center">
+      <h1 style="font-size:32px">Le Berserker <span class="stars" data-n="7" style="font-size:20px;vertical-align:middle"></span></h1>
+      <span class="row" style="gap:4px;flex-wrap:wrap">
+        <span class="pill plein"><svg class="i"><use href="#dices"/></svg>Série</span>
+        <span class="pill neutre"><svg class="i acc"><use href="#user"/></svg>Héroïque</span>
+        <span class="pill neutre"><svg class="i acc"><use href="#moon"/></svg>Ombre</span>
+      </span>
+    </div>
+    <div class="side">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card accent" style="display:flex;flex-direction:column;gap:16px">
+          <div class="donjon">
+            <img src="atelier/img/ui/donjon.png" alt="">
+            <div><div class="etq">Donjon 3 — en cours</div><h2>Antre de la Reine Nyée</h2><p class="muted" style="font-size:14px">Niv. 190 · Reine Nyée · 7 tours de référence</p></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <p class="hd" style="font-weight:700">Règles à respecter</p>
+            <ul class="regles">
+              <li><img src="atelier/img/stats/puissance.png" alt="">Puissance au maximum, aucune résistance</li>
+              <li class="int"><img src="atelier/img/stats/soin.png" alt="">Aucun soin, ni sort ni consommable</li>
+              <li class="int"><svg class="i"><use href="#gem"/></svg>Sans Dofus ni trophée</li>
+            </ul>
+          </div>
+          <div class="bonus">
+            <p class="hd" style="font-weight:700;margin-bottom:4px">Bonus <span class="muted" style="font-weight:500">(facultatifs)</span></p>
+            <label><input type="checkbox" checked> Finir en 7 tours ou moins</label>
+            <label><input type="checkbox"> Aucun allié tombé au combat</label>
+          </div>
+          <div class="sep">
+            <p class="hd" style="font-weight:700">Résultat (sur l'honneur)</p>
+            <div class="row" style="flex-wrap:wrap">
+              <button class="b ok"><svg class="i"><use href="#swords"/></svg>Réussi</button>
+              <button class="b ko"><svg class="i"><use href="#skull"/></svg>Échoué</button>
+              <button class="b gh"><svg class="i"><use href="#flag"/></svg>Abandonné</button>
+            </div>
+            <p class="muted" style="font-size:12px">Coche les bonus tenus avant de valider « Réussi ».</p>
+          </div>
+        </div>
+        <section style="display:flex;flex-direction:column;gap:8px">
+          <h2 style="font-size:18px">Donjons de la série <span class="muted">(2 joués)</span></h2>
+          <ol class="hist">
+            <li><span class="n">1</span><span class="t"><b>Tour de Solar</b><span>Niv. 200 · Solar · 2 bonus</span></span><span class="badge parfait">★ Réussi parfait</span></li>
+            <li><span class="n">2</span><span class="t"><b>Repaire de Skeunk</b><span>Niv. 120 · Skeunk · 2 tentatives</span></span><span class="badge reussi">Réussi</span></li>
+            <li><span class="n">3</span><span class="t"><b>Antre de la Reine Nyée</b><span>Niv. 190 · Reine Nyée</span></span><span class="badge encours">En cours</span></li>
+          </ol>
+        </section>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <p class="hd" style="font-weight:700">Progression</p>
+        <div class="progress"><i></i></div>
+        <div class="kv">
+          <div><span class="muted">Réussis</span><b>2 / 5</b></div>
+          <div><span class="muted">Relances</span><b>1 restante</b></div>
+          <div><span class="muted">Personnage</span><b>Krâmok · Iop 200</b></div>
+          <div><span class="muted">Lancée</span><b>il y a 2 jours</b></div>
+        </div>
+        <button class="b o" style="height:38px;font-size:14px"><svg class="i"><use href="#flag"/></svg>Abandonner la série</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-bord">
+  <div class="wrap tight">
+    <div class="between" style="align-items:center">
+      <h1 style="font-size:32px">Mes séries</h1>
+      <button class="b p"><svg class="i"><use href="#dices"/></svg>Nouvelle série</button>
+    </div>
+    <div class="grid4">
+      <div class="card tuile"><span class="l">Donjons réussis</span><span class="v">27</span><span class="d">sur 34 joués · 9 parfaits</span></div>
+      <div class="card tuile"><span class="l">Taux de réussite</span><span class="v">79 %</span><span class="d">des donjons joués</span></div>
+      <div class="card tuile"><span class="l">Séries terminées</span><span class="v">5</span><span class="d">sur 8 · 1 en cours</span></div>
+      <div class="card tuile"><span class="l">Défi favori</span><span class="v" style="font-size:20px">Le Berserker</span><span class="d row" style="gap:6px">Record : <span class="stars" data-n="8"></span></span></div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:20px">En cours</h2>
+      <div class="card serie hov"><span class="t"><b>Le Berserker</b><span>Donjon 3 sur 5 · Héroïque · Ombre</span></span><span class="badge encours">En cours</span><button class="b p" style="height:36px;font-size:14px;padding:0 14px">Reprendre</button></div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:20px">Historique</h2>
+      <ol class="hist">
+        <li><span class="t"><b>Le Moine</b><span>5 / 5 donjons · il y a 4 jours</span></span><span class="badge reussi">Terminée</span></li>
+        <li><span class="t"><b>L'Élément interdit — Feu</b><span>3 / 5 donjons · Ombre · il y a 1 semaine</span></span><span class="badge echoue">Échouée</span></li>
+        <li><span class="t"><b>Le Sac à PV</b><span>2 / 5 donjons · il y a 2 semaines</span></span><span class="badge abandon">Abandonnée</span></li>
+        <li><span class="t"><b>Le Retour aux sources</b><span>5 / 5 donjons · sans faute</span></span><span class="badge parfait">★ Parfaite</span></li>
+      </ol>
+    </section>
+    <div class="pop" style="max-width:420px">
+      <img src="dist/assets/castor/castor-coeur-192.png" alt="">
+      <div><p class="hd" style="font-weight:700">Série terminée !</p><p class="muted" style="font-size:14px">Le castor est fier de toi. Une autre ?</p></div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-mini">
+  <div style="padding:0 0 22px">
+    <div class="wrap tight" style="padding-top:14px">
+      <section class="hero" style="gap:12px">
+        <h1 style="font-size:30px">Un défi. Un donjon.<br><span class="acc">Aucune excuse.</span></h1>
+        <div class="row"><button class="b p" style="height:38px;font-size:15px">Voir les défis</button><button class="b o" style="height:38px;font-size:15px">Tableau de bord</button></div>
+      </section>
+      <article class="card defi">
+        <div class="between"><h3>Le Berserker</h3><span class="stars" data-n="7"></span></div>
+        <ul><li class="pill neutre"><img src="atelier/img/stats/puissance.png" alt="">Puissance max</li><li class="pill interdit"><img src="atelier/img/stats/soin.png" alt="">Sans soin</li><li class="pill acc"><svg class="i"><use href="#dices"/></svg>Tirage</li></ul>
+      </article>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge parfait">★ Réussi parfait</span><span class="badge reussi">Réussi</span><span class="badge encours">En cours</span><span class="badge echoue">Échoué</span><span class="badge abandon">Abandonné</span></div>
+    </div>
+  </div>
+</template>
+
+
+<!-- ======================= Écrans Famidex ======================= -->
+<template id="tpl-fx-header">
+  <div class="fx">
+    <header class="fxh">
+      <div class="brand">
+        <span class="logo-blink"></span>
+        <div><div class="nom">Famidex</div><div class="tagline">Familiers &amp; familiers d'apparat de Dofus</div></div>
+      </div>
+      <nav class="fx-seg">
+        <a data-nav="collection"><svg viewBox="0 0 24 24"><path d="M8.4 9.6c1.3 0 2.3-1.4 2.3-3.1S9.7 3.4 8.4 3.4 6.1 4.8 6.1 6.5s1 3.1 2.3 3.1zm7.2 0c1.3 0 2.3-1.4 2.3-3.1s-1-3.1-2.3-3.1-2.3 1.4-2.3 3.1 1 3.1 2.3 3.1zM4.3 13.9c1.2 0 2.1-1.2 2.1-2.7S5.5 8.5 4.3 8.5s-2.1 1.2-2.1 2.7.9 2.7 2.1 2.7zm15.4 0c1.2 0 2.1-1.2 2.1-2.7s-.9-2.7-2.1-2.7-2.1 1.2-2.1 2.7.9 2.7 2.1 2.7zM12 11.5c-3 0-6.2 3.7-6.2 6.6 0 1.6 1.2 2.5 2.7 2.5 1.4 0 2.3-.7 3.5-.7s2.1.7 3.5.7c1.5 0 2.7-.9 2.7-2.5 0-2.9-3.2-6.6-6.2-6.6z"/></svg>Collection</a>
+        <a data-nav="xp"><svg viewBox="0 0 24 24"><path d="M4 20h16v-2H4v2zm1-4h3V9H5v7zm5 0h3V4h-3v12zm5 0h3v-5h-3v5z"/></svg>XP</a>
+      </nav>
+      <vx-theme-picker mode="evenement"></vx-theme-picker>
+    </header>
+  </div>
+</template>
+
+<template id="tpl-fx-collection">
+  <div class="fx">
+    <div class="fx-bar">
+      <div class="fx-prog"><b>138</b> / 374 apprivoisés <span class="pct">37 %</span><div class="rail"><i></i></div></div>
+      <span style="flex:1"></span>
+      <span class="fx-btn"><svg viewBox="0 0 24 24"><path d="M12 2 9.5 8.5 3 9l5 4.3L6.5 20 12 16.4 17.5 20 16 13.3 21 9l-6.5-.5z"/></svg>Ressources</span>
+      <span class="fx-btn"><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Partager</span>
+      <span class="fx-btn carre"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></span>
+    </div>
+    <div class="fx-recherche">
+      <span class="champ">⌕ Nom, stat, monstre, PNJ…</span>
+      <span class="fx-compteurs"><span class="actif">▦</span><span>🐾 138</span><span>◎ 236</span><span style="color:#e0457b">♥ 4</span></span>
+    </div>
+    <div class="fx-filtres">
+      <span class="fx-pills"><span class="on">Familiers</span><span>Apparats</span><span>Colorables</span></span>
+      <span class="fx-select">Stats</span><span class="fx-select">Obtention</span><span class="fx-select">Zone</span>
+      <span class="n">374 résultats</span>
+    </div>
+    <div class="fx-grille">
+      <article class="fx-carte">
+        <div class="fx-tete"><img src="https://api.dofusdb.fr/img/items/18034.png" alt=""><div><h3>Abra Kadabra</h3><span class="fx-tag">Familier</span></div><span class="coeur">♡</span></div>
+        <ul class="fx-stats"><li><img src="atelier/img/stats/puissance.png" alt="">70 Puissance</li><li><img src="atelier/img/stats/esquivePM.png" alt="">50 Esquive PM</li></ul>
+        <div class="fx-obt"><span class="l">Obtention</span><span class="z">📍 Forêt des Abraknydes</span><span>PNJ : Abra Kadabra <span class="fx-coord">[-10,-12]</span></span><span class="fx-cout">5 × Ambre du Chêne Mou</span></div>
+        <span class="fx-desc">▸ Description</span>
+        <span class="fx-own">🐾 À apprivoiser</span>
+      </article>
+      <article class="fx-carte owned">
+        <div class="fx-tete"><img src="https://api.dofusdb.fr/img/items/18107.png" alt=""><div><h3>Bloalak</h3><span class="fx-tag">Familier</span></div><span class="coeur on">♥</span></div>
+        <ul class="fx-stats"><li><img src="atelier/img/stats/pp.png" alt="">120 Prospection</li></ul>
+        <div class="fx-obt"><span class="l">Obtention</span><span class="z">📍 Montagne des Koalaks</span><span>PNJ : Bloalak <span class="fx-coord">[-16,3]</span></span></div>
+        <span class="fx-desc">▸ Description</span>
+        <span class="fx-own">🐾 Apprivoisé</span>
+      </article>
+      <article class="fx-carte">
+        <div class="fx-tete"><img src="https://api.dofusdb.fr/img/items/18110.png" alt=""><div><h3>Brâkarien</h3><span class="fx-tag">Familier</span></div><span class="coeur">♡</span></div>
+        <ul class="fx-stats"><li><img src="atelier/img/stats/pv.png" alt="">400 Vitalité</li><li><img src="atelier/img/stats/resPoussee.png" alt="">50 Résistance Poussée</li></ul>
+        <div class="fx-obt"><span class="l">Obtention</span><span class="z">📍 Brâkmar</span><span>PNJ : Marchand de la Milice <span class="fx-coord">[-25,33]</span></span></div>
+        <span class="fx-desc">▸ Description</span>
+        <span class="fx-own">🐾 À apprivoiser</span>
+      </article>
+      <article class="fx-carte owned">
+        <div class="fx-tete"><img src="https://api.dofusdb.fr/img/items/18031.png" alt=""><div><h3>Bworky</h3><span class="fx-tag">Familier</span></div><span class="coeur">♡</span></div>
+        <ul class="fx-stats"><li><img src="atelier/img/stats/pod.png" alt="">2000 Pod</li></ul>
+        <div class="fx-obt"><span class="l">Obtention</span><span class="z">📍 Amakna</span><span>PNJ : Bworky <span class="fx-coord">[-6,9]</span></span></div>
+        <span class="fx-desc">▸ Description</span>
+        <span class="fx-own">🐾 Apprivoisé</span>
+      </article>
+      <article class="fx-carte">
+        <div class="fx-tete"><img src="https://api.dofusdb.fr/img/items/18293.png" alt=""><div><h3>Aigoisillon</h3><span class="fx-tag apparat">Apparat</span></div><span class="coeur">♡</span></div>
+        <div class="fx-obt"><span class="l">Obtention</span><span class="z">📍 Astrub</span><span>PNJ : Fifi de Liton <span class="fx-coord">[5,-17]</span></span><span class="fx-cout">90 × Fidéliton</span></div>
+        <span class="fx-desc">▸ Description</span>
+        <span class="fx-own">🐾 À apprivoiser</span>
+      </article>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-fx-xp">
+  <div class="fx">
+    <section class="fx-panneau">
+      <h2>▾ Objectif</h2>
+      <div class="fx-champs">
+        <label>Niveau actuel<span>42</span></label>
+        <label>XP actuelle<span>58 300</span></label>
+        <label>Niveau visé<span>100</span></label>
+        <label>XP cible<span>179 592</span></label>
+        <label>XP à gagner<span style="color:var(--vx-accent);font-weight:700">121 292</span></label>
+      </div>
+    </section>
+    <div class="fx-onglets"><span class="on">Ressources</span><span>Zones <small>110+</small></span></div>
+    <section class="fx-table">
+      <p class="fx-aide">Tape le prix d'une ressource dans la colonne <b>Prix / u</b> : le coût par croquette et la comparaison apparaissent dès le premier prix.</p>
+      <table>
+        <thead><tr><th>Ressource</th><th>XP / u</th><th>Prix / u</th><th>% drop</th><th>XP / 1 % drop ▾</th></tr></thead>
+        <tbody>
+          <tr class="ref"><td><span class="res"><img src="https://api.dofusdb.fr/img/items/15528.png" alt=""><span>Croquette enrichie<small>500 XP · 100 Kolizétons ou 500 Pépites</small></span></span></td><td>500</td><td class="prix">prix</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="res"><img src="https://api.dofusdb.fr/img/items/176034.png" alt=""><span>Aile d'Eninferno <span class="boss">♛</span><small>niv. 200 · Ressource diverse</small></span></span></td><td>20,25</td><td class="prix">prix</td><td>12 %</td><td>1,69</td></tr>
+          <tr><td><span class="res"><img src="https://api.dofusdb.fr/img/items/104744.png" alt=""><span>Aile Atrophiée de Tofu Dodu<small>niv. 118 · Aile</small></span></span></td><td>9,51</td><td>1 200</td><td>10 %</td><td>0,95</td></tr>
+          <tr><td><span class="res"><img src="https://api.dofusdb.fr/img/items/104594.png" alt=""><span>Aile de dragodinde dorée<small>niv. 70 · Aile</small></span></span></td><td>4,03</td><td class="prix">prix</td><td>6,7 %</td><td>0,6</td></tr>
+          <tr><td><span class="res"><img src="https://api.dofusdb.fr/img/items/104750.png" alt=""><span>Aile de Bourdard<small>niv. 56 · Aile</small></span></span></td><td>0,4</td><td>80</td><td>46 %</td><td>0,01</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</template>
+
+<script src="dist/themix.js"></script>
+<script>
+/* =====================================================================
+   Thèmes : les 8 actuels (copie de app/globals.css) + des propositions.
+   ===================================================================== */
+const CHAMPS = [
+  ["bg", "Fond"], ["panel", "Panneau (cartes)"], ["panel2", "Panneau secondaire"],
+  ["ink", "Texte"], ["muted", "Texte atténué"], ["line", "Bordures"],
+  ["accent", "Accent"], ["onAccent", "Texte sur accent"], ["accent2", "Accent 2 (dégradés)"],
+  ["touche", "Touche (titres, icônes)"], ["entete", "En-tête plein (facultatif)"],
+  ["ok", "Validé"], ["okBg", "Fond validé"], ["danger", "Danger"],
+];
+
+/* Propositions : thèmes à l'essai, pas encore dans vast-themix.
+   Pour en adopter un : le copier dans src/themes.mjs (sans « nouveau »), puis npm run build. */
+const PROPOSITIONS = [
+  { id: "rose-marine", nom: "Rose & marine", nouveau: true, sombre: false,
+    bg: "#fffdf7", deco: "radial-gradient(900px 500px at 90% -15%, #ffe4ee 0%, transparent 60%), radial-gradient(700px 400px at -5% 40%, #eef2fa 0%, transparent 65%)",
+    panel: "#ffffff", panel2: "#f6f4ee", ink: "#0a2342", muted: "#5a6a84", line: "#e2e4ea",
+    accent: "#f46197", onAccent: "#0a2342", accent2: "#ff9b6a", entete: "#0a2342",
+    ok: "#2a8a5c", okBg: "#e2f4ea", danger: "#c62839",
+    shadow: "0 1px 2px rgba(10, 35, 66, .06), 0 4px 14px rgba(10, 35, 66, .06)", pop: "0 16px 40px rgba(10, 35, 66, .18)" },
+  { id: "marine-rose", nom: "Marine & rose", nouveau: true, sombre: false,
+    bg: "#fffdf7", deco: "radial-gradient(900px 500px at 90% -15%, #ffe4ee 0%, transparent 60%), radial-gradient(700px 400px at -5% 40%, #e8eef8 0%, transparent 65%)",
+    panel: "#ffffff", panel2: "#f3f4f7", ink: "#0a2342", muted: "#5a6a84", line: "#dfe3eb",
+    accent: "#0a2342", onAccent: "#fffdf7", touche: "#f46197", accent2: "#ff9b6a",
+    ok: "#2a8a5c", okBg: "#e2f4ea", danger: "#c62839",
+    shadow: "0 1px 2px rgba(10, 35, 66, .06), 0 4px 14px rgba(10, 35, 66, .07)", pop: "0 16px 40px rgba(10, 35, 66, .2)" },
+  { id: "parchemin", nom: "Parchemin royal", nouveau: true, sombre: false,
+    bg: "#efe2c4", deco: "radial-gradient(1100px 600px at 15% -15%, #fff4d6 0%, transparent 60%), radial-gradient(800px 500px at 110% 110%, #e6c99a 0%, transparent 60%)",
+    panel: "#fff8e8", panel2: "#f5e8c8", ink: "#2a1d10", muted: "#7d6545", line: "#d8c093",
+    accent: "#a3361f", onAccent: "#fff8e8", accent2: "#c98a1a", ok: "#3f7f2a", okBg: "#e3efcf", danger: "#b3261e",
+    shadow: "0 1px 0 rgba(255, 255, 255, .7) inset, 0 2px 6px rgba(80, 50, 10, .16)", pop: "0 14px 34px rgba(80, 50, 10, .28)" },
+  { id: "sufokia", nom: "Sufokia", nouveau: true, sombre: true,
+    bg: "#0b1d24", deco: "radial-gradient(1000px 600px at 85% -10%, #134a55 0%, transparent 65%), radial-gradient(700px 500px at -10% 100%, #0f3340 0%, transparent 60%)",
+    panel: "#11303a", panel2: "#163a46", ink: "#e4f4f1", muted: "#8fb5b3", line: "#22505c",
+    accent: "#3fd1b4", onAccent: "#082028", accent2: "#f2c35b", ok: "#9be07a", okBg: "#173b2c", danger: "#ff7a6b",
+    shadow: "0 0 0 1px rgba(63, 209, 180, .07), 0 6px 18px rgba(0, 0, 0, .35)", pop: "0 14px 36px rgba(0, 0, 0, .6)" },
+  { id: "pandala", nom: "Pandala", nouveau: true, sombre: false,
+    bg: "#f6ece8", deco: "radial-gradient(900px 500px at 90% -10%, #ffe1df 0%, transparent 65%), radial-gradient(700px 400px at 0% 20%, #e5f2e6 0%, transparent 65%)",
+    panel: "#fffaf7", panel2: "#f8ece6", ink: "#2c1f22", muted: "#7f6a6c", line: "#e6cfc8",
+    accent: "#c8324a", onAccent: "#ffffff", accent2: "#e98a3c", ok: "#2f8a5f", okBg: "#dcf1e4", danger: "#b3261e",
+    shadow: "0 2px 8px rgba(120, 40, 50, .10)", pop: "0 14px 34px rgba(90, 30, 40, .22)" },
+  { id: "brakmar", nom: "Brâkmar", nouveau: true, sombre: true,
+    bg: "#150c0c", deco: "radial-gradient(1000px 520px at 50% -20%, #4a1612 0%, transparent 65%), radial-gradient(600px 400px at 100% 100%, #2a0f0c 0%, transparent 60%)",
+    panel: "#221414", panel2: "#2b1918", ink: "#f4e4dc", muted: "#b39389", line: "#45251f",
+    accent: "#ff6a3d", onAccent: "#1a0b08", accent2: "#ffc247", ok: "#b5d86a", okBg: "#2b2e15", danger: "#ff5c70",
+    shadow: "0 0 0 1px rgba(255, 106, 61, .08), 0 6px 18px rgba(0, 0, 0, .45)", pop: "0 14px 36px rgba(0, 0, 0, .7)" },
+  { id: "bonta", nom: "Bonta", nouveau: true, sombre: false,
+    bg: "#eef1f8", deco: "radial-gradient(1000px 520px at 50% -25%, #ffffff 0%, transparent 65%), radial-gradient(600px 400px at 100% 100%, #e5e9f7 0%, transparent 60%)",
+    panel: "#ffffff", panel2: "#f3f5fb", ink: "#1a2340", muted: "#5f6a88", line: "#d3d9ea",
+    accent: "#2c4fd6", onAccent: "#ffffff", accent2: "#d4a62a", ok: "#2c8a55", okBg: "#dff2e7", danger: "#c42b3b",
+    shadow: "0 1px 2px rgba(26, 35, 64, .06), 0 4px 14px rgba(44, 79, 214, .08)", pop: "0 16px 40px rgba(26, 35, 64, .22)" },
+  { id: "krosmoz", nom: "Krosmoz", nouveau: true, sombre: true,
+    bg: "#100d1f", deco: "radial-gradient(900px 520px at 15% -10%, #2c2160 0%, transparent 65%), radial-gradient(800px 500px at 100% 30%, #3a1747 0%, transparent 60%)",
+    panel: "#1a1630", panel2: "#211c3c", ink: "#ece8ff", muted: "#a39cc8", line: "#352d5e",
+    accent: "#a98bff", onAccent: "#120e24", accent2: "#ff8bd1", ok: "#7de0b0", okBg: "#153328", danger: "#ff6b81",
+    shadow: "0 0 0 1px rgba(169, 139, 255, .10), 0 6px 20px rgba(0, 0, 0, .45)", pop: "0 16px 40px rgba(0, 0, 0, .65)" },
+];
+
+/* Thèmes officiels (dist/themix.js) puis propositions. */
+const { THEMES: OFFICIELS, AUTO_SOMBRE } = window.VastThemix;
+const BASE = [OFFICIELS[0], AUTO_SOMBRE, ...OFFICIELS.slice(1), ...PROPOSITIONS];
+
+const OPTIONS = [
+  ["relief", "Boutons en relief", "Dégradé et petite tranche sous les boutons pleins."],
+  ["liseret", "Cartes à liseré", "Bande d'accent en haut des cartes."],
+  ["degrade", "Titres en dégradé", "Accent → accent 2 sur l'accroche et le logo."],
+  ["lift", "Cartes qui se soulèvent", "Légère élévation au survol."],
+  ["verre", "Panneaux translucides", "Effet verre dépoli, laisse voir le décor du fond."],
+  ["motif", "Fond à motif", "Trame de points discrète sous le décor."],
+  ["rond", "Arrondis plus généreux", "16 / 11 / 7 px au lieu de 10 / 7 / 4."],
+  ["bandeau", "En-tête en bandeau", "Barre pleine largeur sous le logo."],
+];
+
+/* ---------- État (gardé dans le navigateur) ---------- */
+const CLE = "defidex-atelier";
+let etat = { theme: "classique", page: "accueil", taille: "desktop", options: [], retouches: {}, perso: [] };
+try { Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || "{}")); } catch {}
+const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+/* Paramètres d'URL facultatifs : ?theme=sufokia&page=serie&taille=mobile&options=relief,lift */
+const q = new URLSearchParams(location.search);
+for (const k of ["theme", "page", "taille"]) if (q.get(k)) etat[k] = q.get(k);
+if (q.has("options")) etat.options = q.get("options").split(",").filter(Boolean);
+
+const tous = () => [...BASE, ...etat.perso];
+function theme(id) {
+  const b = tous().find((t) => t.id === id) || BASE[0];
+  return { accent2: null, touche: null, entete: null, ...b, ...(etat.retouches[b.id] || {}) };
+}
+const retouche = (id) => !!etat.retouches[id] && Object.keys(etat.retouches[id]).length > 0;
+
+/* ---------- Couleurs ---------- */
+function lum(hex) {
+  const n = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** Texte posé sur la couleur « validé » : blanc en thème clair, fond en thème sombre (comme le site). */
+const onOk = (t) => (t.sombre ? t.bg : "#ffffff");
+
+function vars(t) {
+  return {
+    "--vx-bg": t.bg, "--vx-bg-deco": t.deco, "--vx-panel": t.panel, "--vx-panel-2": t.panel2,
+    "--vx-ink": t.ink, "--vx-muted": t.muted, "--vx-line": t.line, "--vx-accent": t.accent,
+    "--vx-on-accent": t.onAccent, "--vx-accent-2": t.accent2 || t.accent, "--vx-ok": t.ok, "--vx-ok-bg": t.okBg,
+    "--vx-on-ok": onOk(t), "--vx-danger": t.danger, "--vx-shadow": t.shadow, "--vx-pop-shadow": t.pop,
+    "--vx-touche": t.touche || t.accent, "--vx-entete": t.entete || "transparent", "--vx-on-entete": onEntete(t),
+    "color-scheme": t.sombre ? "dark" : "light",
+  };
+}
+/** Texte de l'en-tête plein : la plus claire ou la plus foncée des couleurs fond/texte, selon l'en-tête. */
+function onEntete(t) {
+  if (!t.entete) return t.ink;
+  const [clair, fonce] = lum(t.bg) > lum(t.ink) ? [t.bg, t.ink] : [t.ink, t.bg];
+  return lum(t.entete) < 0.25 ? clair : fonce;
+}
+
+/* ---------- Rendu d'une page dans un cadre themé ---------- */
+function etoiles(el) {
+  const n = +el.dataset.n, rouges = Math.max(0, n - 5), jaunes = Math.min(n, 5) - rouges;
+  const c = [...Array(rouges).fill("#d0402b"), ...Array(jaunes).fill("#e8b923"), ...Array(5 - rouges - jaunes).fill("color-mix(in srgb, currentColor 15%, transparent)")];
+  el.innerHTML = c.map((x) => `<svg style="fill:${x}"><use href="#star"/></svg>`).join("");
+  el.title = `Difficulté ${n}/10`;
+}
+function cloner(id) {
+  const frag = document.getElementById(id).content.cloneNode(true);
+  frag.querySelectorAll("slot[data-tpl]").forEach((s) => s.replaceWith(cloner(s.dataset.tpl)));
+  return frag;
+}
+function cadre(t, page, taille, avecChrome = true) {
+  const f = document.createElement("div");
+  f.className = `frame ${taille}`;
+  const dx = document.createElement("div");
+  dx.className = "dx " + etat.options.map((o) => "o-" + o).join(" ") + (t.entete ? " a-entete" : "");
+  for (const [k, v] of Object.entries(vars(t))) dx.style.setProperty(k, v);
+  const famidex = page.startsWith("fx-");
+  if (avecChrome) dx.append(cloner(famidex ? "tpl-fx-header" : "tpl-header"));
+  dx.append(cloner("tpl-" + page));
+  if (avecChrome && !famidex) dx.append(cloner("tpl-footer"));
+  const actif = { accueil: null, serie: "series", bord: "series", "fx-collection": "collection", "fx-xp": "xp" }[page];
+  dx.querySelectorAll("[data-nav]").forEach((a) => a.dataset.nav === actif && a.setAttribute("aria-current", "page"));
+  dx.querySelectorAll(".stars").forEach(etoiles);
+  // Le vrai sélecteur de vast-themix, en mode « evenement » : il pilote l'atelier.
+  dx.querySelectorAll("vx-theme-picker").forEach((p) => {
+    p.themes = tous().filter((x) => x.id !== "auto-sombre");
+    p.setAttribute("value", etat.theme === "classique" ? "" : etat.theme);
+    p.addEventListener("vx-theme-change", (e) => { etat.theme = e.detail.theme || "classique"; toutRendre(); });
+  });
+  f.append(dx);
+  return f;
+}
+
+function rendreApercu() {
+  const vp = document.getElementById("viewport");
+  vp.innerHTML = "";
+  if (etat.page === "planche") {
+    const g = document.createElement("div");
+    g.className = "planche";
+    for (const b of tous()) {
+      const t = theme(b.id);
+      const fig = document.createElement("figure");
+      fig.innerHTML = `<figcaption><span>${t.nom}${t.nouveau ? " <small style='color:#a16207'>· proposition</small>" : ""}${retouche(b.id) ? " <small style='color:#2563eb'>· retouché</small>" : ""}</span><button class="btn">Sélectionner</button></figcaption>`;
+      fig.querySelector("button").onclick = () => { etat.theme = b.id; etat.page = "accueil"; toutRendre(); };
+      fig.append(cadre(t, "mini", "", false));
+      g.append(fig);
+    }
+    vp.append(g);
+  } else {
+    vp.append(cadre(theme(etat.theme), etat.page, etat.taille));
+  }
+}
+
+/* ---------- Barre latérale ---------- */
+function rendreThemes() {
+  const box = document.getElementById("themes");
+  box.innerHTML = "";
+  for (const b of tous()) {
+    const t = theme(b.id);
+    const el = document.createElement("button");
+    el.className = "th";
+    el.setAttribute("role", "radio");
+    el.setAttribute("aria-checked", etat.theme === b.id);
+    el.innerHTML = `
+      <span class="sw" style="background:${t.bg}">
+        <i style="inset:8px 8px 0 8px;border-radius:2px 2px 0 0;background:${t.panel}"></i>
+        <i style="top:14px;left:14px;height:8px;width:34px;border-radius:4px;background:${t.accent}"></i>
+        <i style="top:26px;left:14px;height:8px;width:20px;border-radius:4px;background:${t.ok}"></i>
+        <i style="top:14px;right:14px;left:54px;height:4px;border-radius:2px;opacity:.6;background:${t.ink}"></i>
+        <i style="top:28px;right:22px;left:40px;height:4px;border-radius:2px;opacity:.35;background:${t.ink}"></i>
+      </span>
+      <span>${t.nom}${t.nouveau ? " <small>nouveau</small>" : ""}${t.perso ? " <small>perso</small>" : ""}${retouche(b.id) ? " <span class='mod'>●</span>" : ""}</span>`;
+    el.onclick = () => { etat.theme = b.id; if (etat.page === "planche") etat.page = "accueil"; toutRendre(); };
+    box.append(el);
+  }
+}
+
+function modifier(cle, valeur) {
+  (etat.retouches[etat.theme] ||= {})[cle] = valeur;
+  sauver(); rendreThemes(); rendreApercu(); rendreContrastes();
+}
+
+function rendreChamps() {
+  const t = theme(etat.theme);
+  const box = document.getElementById("fields");
+  box.innerHTML = "";
+  if (t.perso) {
+    const row = document.createElement("label");
+    row.className = "f";
+    row.style.gridTemplateColumns = "1fr 118px";
+    row.innerHTML = `<span>Nom</span><input type="text">`;
+    const inp = row.querySelector("input");
+    inp.value = t.nom;
+    inp.onchange = () => {
+      const p = etat.perso.find((x) => x.id === t.id);
+      if (p && inp.value.trim()) { p.nom = inp.value.trim(); sauver(); rendreThemes(); }
+    };
+    box.append(row);
+  }
+  for (const [cle, libelle] of CHAMPS) {
+    const facultatif = cle === "entete";
+    const v = facultatif ? t.entete || "" : t[cle] || t.accent;
+    const row = document.createElement("label");
+    row.className = "f";
+    row.innerHTML = `<span>${libelle}</span><input type="color" value="${v || t.ink}"><input type="text" value="${v}" placeholder="aucun" spellcheck="false">`;
+    const [c, txt] = row.querySelectorAll("input");
+    c.oninput = () => { txt.value = c.value; modifier(cle, c.value); };
+    txt.onchange = () => {
+      if (facultatif && txt.value.trim() === "") modifier(cle, null);
+      else if (/^#[0-9a-f]{6}$/i.test(txt.value)) { c.value = txt.value; modifier(cle, txt.value.toLowerCase()); }
+    };
+    box.append(row);
+  }
+  const deco = document.getElementById("deco"), sh = document.getElementById("shadow");
+  deco.value = t.deco; sh.value = t.shadow;
+  deco.onchange = () => modifier("deco", deco.value);
+  sh.onchange = () => modifier("shadow", sh.value);
+}
+
+function rendreContrastes() {
+  const t = theme(etat.theme);
+  const paires = [
+    ["Texte / fond", t.ink, t.bg, 4.5], ["Texte / carte", t.ink, t.panel, 4.5],
+    ["Atténué / carte", t.muted, t.panel, 4.5], ["Texte sur accent", t.onAccent, t.accent, 4.5],
+    ["Accent / carte (liens)", t.accent, t.panel, 3], ["Validé / fond validé", t.ok, t.okBg, 3],
+    ["Texte sur validé", onOk(t), t.ok, 3], ["Danger / carte", t.danger, t.panel, 3],
+  ];
+  document.getElementById("contrastes").innerHTML = paires.map(([l, a, b, seuil]) => {
+    const r = ratio(a, b), cls = r >= seuil ? "ok" : r >= seuil * 0.8 ? "moyen" : "ko";
+    return `<div><span>${l}</span><b class="${cls}">${r.toFixed(2)} ${cls === "ok" ? "✓" : cls === "moyen" ? "≈" : "✗"}</b></div>`;
+  }).join("") + `<div class="muted" style="color:#71717a;font-size:11px">Seuils : 4,5 pour le texte courant, 3 pour les gros textes et éléments graphiques.</div>`;
+}
+
+function rendreOptions() {
+  const box = document.getElementById("opts");
+  box.innerHTML = "";
+  for (const [id, l, d] of OPTIONS) {
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="checkbox" ${etat.options.includes(id) ? "checked" : ""}><span>${l}<small>${d}</small></span>`;
+    lab.querySelector("input").onchange = (e) => {
+      etat.options = e.target.checked ? [...etat.options, id] : etat.options.filter((o) => o !== id);
+      sauver(); rendreApercu();
+    };
+    box.append(lab);
+  }
+}
+
+function boutonsSeg(boxId, cle, attr) {
+  document.querySelectorAll(`#${boxId} button`).forEach((b) => {
+    b.setAttribute("aria-pressed", etat[cle] === b.dataset[attr]);
+    b.onclick = () => { etat[cle] = b.dataset[attr]; sauver(); toutRendre(); };
+  });
+}
+
+function toutRendre() {
+  sauver(); rendreThemes(); rendreChamps(); rendreContrastes(); rendreOptions(); rendreApercu();
+  boutonsSeg("pages", "page", "p"); boutonsSeg("pages-fx", "page", "p"); boutonsSeg("pages-cmp", "page", "p"); boutonsSeg("tailles", "taille", "t");
+}
+
+/* ---------- Actions ---------- */
+document.getElementById("reset").onclick = () => { delete etat.retouches[etat.theme]; toutRendre(); };
+document.getElementById("dupliquer").onclick = () => {
+  const t = theme(etat.theme);
+  let n = 1;
+  while (tous().some((x) => x.id === `${t.id}-v${n}`)) n++;
+  const id = `${t.id}-v${n}`, nom = `${t.nom.replace(/ \(variante \d+\)$/, "")} (variante ${n})`;
+  etat.perso.push({ ...t, id, nom, nouveau: false, perso: true });
+  etat.theme = id;
+  toutRendre();
+};
+document.getElementById("exp").onclick = () => {
+  const t = theme(etat.theme);
+  const q = (v) => JSON.stringify(v);
+  const opt = ["accent2", "touche", "entete"].filter((k) => t[k]).map((k) => `${k}: ${q(t[k])}`).join(", ");
+  const css = `/* À coller dans le tableau THEMES de src/themes.mjs, puis « npm run build ». */
+  { id: ${q(t.id)}, nom: ${q(t.nom)}, sombre: ${!!t.sombre},
+    bg: ${q(t.bg)}, deco: ${q(t.deco)},
+    panel: ${q(t.panel)}, panel2: ${q(t.panel2)}, ink: ${q(t.ink)}, muted: ${q(t.muted)}, line: ${q(t.line)},
+    accent: ${q(t.accent)}, onAccent: ${q(t.onAccent)}, ok: ${q(t.ok)}, okBg: ${q(t.okBg)}, danger: ${q(t.danger)},${opt ? `\n    ${opt},` : ""}
+    shadow: ${q(t.shadow)}, pop: ${q(t.pop)} },
+
+/* Pistes de style cochées : ${etat.options.length ? etat.options.join(", ") : "aucune"} */`;
+  const ta = document.getElementById("export");
+  ta.value = css; ta.style.display = "block";
+  document.getElementById("copier").hidden = false;
+};
+document.getElementById("copier").onclick = () => navigator.clipboard.writeText(document.getElementById("export").value).catch(() => document.getElementById("export").select());
+
+toutRendre();
+</script>
+</body>
+</html>
