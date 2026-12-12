@@ -47,6 +47,10 @@ Chaque thème définit, sur `:root[data-theme="…"]` :
 
 Sans `data-theme`, le mode **Auto** suit le système (Classique clair ou sombre).
 
+Quand un thème sombre est appliqué (par le sélecteur, `appliquerTheme` ou `scriptDemarrage`),
+la page reçoit aussi l'attribut `data-vx-sombre` : de quoi cibler les thèmes sombres sans en tenir la liste
+(variante `dark:` de Tailwind par exemple). En mode Auto, utiliser `prefers-color-scheme`.
+
 ## Intégration
 
 ### Site statique (Famidex)

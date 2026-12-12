@@ -6,6 +6,7 @@
 <title>vast-themix — exemple de site statique</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../dist/assets/castor/castor-neutre-32.png">
 <!-- 1. Avant tout rendu : réappliquer le thème mémorisé (évite un flash). -->
+<!--    (version minimale ; VastThemix.scriptDemarrage("…") pose aussi data-vx-sombre) -->
 <script>try{var t=localStorage.getItem("exemple:theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <!-- 2. La charte : polices, thèmes, socle. -->
 <link rel="stylesheet" href="../dist/polices.css">

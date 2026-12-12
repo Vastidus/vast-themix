@@ -161,12 +161,18 @@ const AUTO_SOMBRE = {
    THEMES et AUTO_SOMBRE (depuis src/themes.mjs) : ne pas le charger tel quel.
    ===================================================================== */
 
+/** Identifiants des thèmes sombres : la page reçoit alors l'attribut data-vx-sombre
+    (sert par exemple à la variante dark: de Tailwind, sans liste de thèmes à tenir à jour). */
+const SOMBRES = THEMES.filter((t) => t.sombre).map((t) => t.id);
+
 /** Applique un thème à la page ("" = Auto) et le mémorise sous `cle`. */
 function appliquerTheme(id, cle) {
   if (typeof document === "undefined") return;
   const racine = document.documentElement;
   if (id) racine.setAttribute("data-theme", id);
   else racine.removeAttribute("data-theme");
+  if (SOMBRES.includes(id)) racine.setAttribute("data-vx-sombre", "");
+  else racine.removeAttribute("data-vx-sombre");
   try {
     if (id) localStorage.setItem(cle, id);
     else localStorage.removeItem(cle);
@@ -175,10 +181,10 @@ function appliquerTheme(id, cle) {
 
 /** Script à placer dans le <head>, avant le rendu, pour éviter un flash de thème. */
 function scriptDemarrage(cle) {
-  return `try{var t=localStorage.getItem(${JSON.stringify(cle)});if(t)document.documentElement.dataset.theme=t}catch(e){}`;
+  return `try{var t=localStorage.getItem(${JSON.stringify(cle)});if(t){var d=document.documentElement;d.dataset.theme=t;if(${JSON.stringify(SOMBRES)}.indexOf(t)>=0)d.setAttribute("data-vx-sombre","")}}catch(e){}`;
 }
 
-const API = { THEMES, AUTO_SOMBRE, appliquerTheme, scriptDemarrage };
+const API = { THEMES, AUTO_SOMBRE, SOMBRES, appliquerTheme, scriptDemarrage };
 globalThis.VastThemix = API;
 
 /* ---------------------------------------------------------------------
