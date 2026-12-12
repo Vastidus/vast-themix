@@ -213,7 +213,7 @@ const STYLE = `
   .btn:focus-visible, .sw:focus-visible { outline: 2px solid var(--vx-accent); outline-offset: 2px; }
   .btn svg { width: 22px; height: 22px; fill: currentColor; }
   .pop {
-    position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 300px; box-sizing: border-box;
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: min(300px, calc(100vw - 32px)); box-sizing: border-box;
     padding: 12px; border: 1px solid var(--vx-line); border-radius: var(--vx-r-xl, 14px);
     background: var(--vx-panel); box-shadow: var(--vx-pop-shadow);
   }
