@@ -134,6 +134,46 @@ const THEMES = [
     "danger": "#c0392b",
     "shadow": "0 1px 4px rgba(70, 55, 20, .14)",
     "pop": "0 12px 30px rgba(70, 55, 20, .25)"
+  },
+  {
+    "id": "sufokia",
+    "nom": "Sufokia",
+    "sombre": true,
+    "bg": "#0b1d24",
+    "deco": "radial-gradient(1000px 600px at 85% -10%, #134a55 0%, transparent 65%), radial-gradient(700px 500px at -10% 100%, #0f3340 0%, transparent 60%)",
+    "panel": "#11303a",
+    "panel2": "#163a46",
+    "ink": "#e4f4f1",
+    "muted": "#8fb5b3",
+    "line": "#22505c",
+    "accent": "#3fd1b4",
+    "onAccent": "#082028",
+    "accent2": "#f2c35b",
+    "ok": "#9be07a",
+    "okBg": "#173b2c",
+    "danger": "#ff7a6b",
+    "shadow": "0 0 0 1px rgba(63, 209, 180, .07), 0 6px 18px rgba(0, 0, 0, .35)",
+    "pop": "0 14px 36px rgba(0, 0, 0, .6)"
+  },
+  {
+    "id": "krosmoz",
+    "nom": "Krosmoz",
+    "sombre": true,
+    "bg": "#100d1f",
+    "deco": "radial-gradient(900px 520px at 15% -10%, #2c2160 0%, transparent 65%), radial-gradient(800px 500px at 100% 30%, #3a1747 0%, transparent 60%)",
+    "panel": "#1a1630",
+    "panel2": "#211c3c",
+    "ink": "#ece8ff",
+    "muted": "#a39cc8",
+    "line": "#352d5e",
+    "accent": "#a98bff",
+    "onAccent": "#120e24",
+    "accent2": "#ff8bd1",
+    "ok": "#7de0b0",
+    "okBg": "#153328",
+    "danger": "#ff6b81",
+    "shadow": "0 0 0 1px rgba(169, 139, 255, .10), 0 6px 20px rgba(0, 0, 0, .45)",
+    "pop": "0 16px 40px rgba(0, 0, 0, .65)"
   }
 ];
 const AUTO_SOMBRE = {

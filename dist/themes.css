@@ -167,3 +167,45 @@
   --vx-pop-shadow: 0 12px 30px rgba(70, 55, 20, .25);
   color-scheme: light;
 }
+
+/* Sufokia */
+:root[data-theme="sufokia"] {
+  --vx-bg: #0b1d24;
+  --vx-bg-deco: radial-gradient(1000px 600px at 85% -10%, #134a55 0%, transparent 65%), radial-gradient(700px 500px at -10% 100%, #0f3340 0%, transparent 60%);
+  --vx-panel: #11303a;
+  --vx-panel-2: #163a46;
+  --vx-ink: #e4f4f1;
+  --vx-muted: #8fb5b3;
+  --vx-line: #22505c;
+  --vx-accent: #3fd1b4;
+  --vx-on-accent: #082028;
+  --vx-ok: #9be07a;
+  --vx-ok-bg: #173b2c;
+  --vx-on-ok: #0b1d24;
+  --vx-danger: #ff7a6b;
+  --vx-shadow: 0 0 0 1px rgba(63, 209, 180, .07), 0 6px 18px rgba(0, 0, 0, .35);
+  --vx-pop-shadow: 0 14px 36px rgba(0, 0, 0, .6);
+  --vx-accent-2: #f2c35b;
+  color-scheme: dark;
+}
+
+/* Krosmoz */
+:root[data-theme="krosmoz"] {
+  --vx-bg: #100d1f;
+  --vx-bg-deco: radial-gradient(900px 520px at 15% -10%, #2c2160 0%, transparent 65%), radial-gradient(800px 500px at 100% 30%, #3a1747 0%, transparent 60%);
+  --vx-panel: #1a1630;
+  --vx-panel-2: #211c3c;
+  --vx-ink: #ece8ff;
+  --vx-muted: #a39cc8;
+  --vx-line: #352d5e;
+  --vx-accent: #a98bff;
+  --vx-on-accent: #120e24;
+  --vx-ok: #7de0b0;
+  --vx-ok-bg: #153328;
+  --vx-on-ok: #100d1f;
+  --vx-danger: #ff6b81;
+  --vx-shadow: 0 0 0 1px rgba(169, 139, 255, .10), 0 6px 20px rgba(0, 0, 0, .45);
+  --vx-pop-shadow: 0 16px 40px rgba(0, 0, 0, .65);
+  --vx-accent-2: #ff8bd1;
+  color-scheme: dark;
+}
